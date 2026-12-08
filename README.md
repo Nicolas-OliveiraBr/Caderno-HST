@@ -172,14 +172,14 @@ Na distribuição de uma interface modificada, altere a versão do cache em publ
 
 ## 7. Publicar no Vercel
 
-Esta edição mantém a interface em React (`src/App.jsx`) e compila o bundle para `public/app.js`. Para o Vercel, as rotas do tutor ficam em funções Node.js independentes: `api/status.js` e `api/chat.js`. A lógica de conversa, recuperação das fontes e integração com os provedores continua compartilhada em `lib/chat-api.js`, `grounding.js` e `scope.js`.
+Esta edição mantém a interface em React (`src/App.jsx`) e compila o bundle para `public/app.js`. Para o Vercel, as rotas do tutor ficam em funções Node.js independentes: `api/status.js` e `api/chat.js`. A lógica de conversa, recuperação das fontes e integração com os provedores continua compartilhada em `lib/chat-api.js`, `grounding.js` e `scope.js`. A verificação `/api/status` importa somente `lib/provider-config.js`, para não carregar a base documental inteira durante o health check.
 
 1. Envie para o GitHub os arquivos do projeto, incluindo `api/`, `lib/` e `vercel.json`. **Não envie `.env`**.
 2. No Vercel, importe o repositório. Use a raiz do projeto como **Root Directory**.
-3. Configure `GROQ_API_KEY` em **Settings → Environment Variables**. Mantenha `AI_PROVIDER=groq`, `GROQ_MODEL=openai/gpt-oss-20b` e `GROQ_MAX_TOKENS=2048` como variáveis do projeto ou cadastre os valores também no painel.
+3. Configure `GROQ_API_KEY` em **Settings → Environment Variables**. Cadastre também `AI_PROVIDER=groq`, `GROQ_MODEL=openai/gpt-oss-20b`, `GROQ_MAX_TOKENS=2048` e `AI_TIMEOUT_SECONDS=55` (o projeto está configurado para o limite de 60 segundos do plano Hobby).
 4. Marque os ambientes Production, Preview e Development conforme necessário e faça um novo deploy.
 5. Teste `/api/status`: deve retornar JSON com `ai: true` e `provider: "groq"`. Depois envie uma pergunta pelo chat.
 
-O Vercel executa as rotas de API no servidor, portanto a chave da IA não é colocada no React nem enviada ao navegador. O provedor `ollama` só funciona quando o servidor local consegue acessar o Ollama; não use `OLLAMA` apontando para `127.0.0.1` no Vercel. A duração máxima da função de chat está configurada para 300 segundos, sujeita aos limites do plano Vercel.
+O Vercel executa as rotas de API no servidor, portanto a chave da IA não é colocada no React nem enviada ao navegador. O provedor `ollama` só funciona quando o servidor local consegue acessar o Ollama; não use `OLLAMA` apontando para `127.0.0.1` no Vercel. A duração máxima da função de chat está configurada para 60 segundos, adequada ao limite do plano Hobby. Planos com limites maiores podem elevar `maxDuration` e `AI_TIMEOUT_SECONDS` em conjunto.
 
 Para testar localmente, mantenha seu `.env` apenas na máquina, instale as dependências (`npm ci`), compile (`npm run build`) e execute (`npm start`).
